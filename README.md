@@ -43,8 +43,9 @@ sudo ~/sleep-guard/install.sh
 You need a sudo password (`passwd` in Desktop Mode if you've never set one).
 
 It installs to `/etc` (a systemd drop-in for `systemd-suspend.service` plus
-the script in `/etc/sleep-guard/`). SteamOS normally keeps `/etc` across
-updates, but if a big update removes it, just run `install.sh` again.
+the script in `/etc/sleep-guard/`). SteamOS updates wipe most of `/etc`, so it
+also adds itself to the keep list in `/etc/atomic-update.conf.d/`. If the
+script ever goes missing or is broken, the Deck uses its normal sleep.
 
 ### Settings
 
@@ -63,9 +64,9 @@ Edit `/etc/sleep-guard/sleep-guard.conf`:
 sudo ~/sleep-guard/install.sh test
 ```
 
-Shrinks the 24 hours to ~20 seconds so you can watch it shut down while
-unplugged. **Don't leave it in test mode on the charger:** it re-wakes every
-20 seconds and beeps each time. Run `install.sh` without `test` afterwards.
+Makes only the **next** sleep a 20-second test. Unplugged, the Deck should shut
+down; on the charger it goes back to sleep on another 20-second timer until you
+press power. The test setting is used once and never survives a reboot.
 
 ## Logs
 
