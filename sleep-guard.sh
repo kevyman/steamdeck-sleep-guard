@@ -86,6 +86,7 @@ MIN_CHECK_SEC=${MIN_CHECK_SEC%.*}; MIN_CHECK_SEC=${MIN_CHECK_SEC:-1}
 max=$(awk "BEGIN{print int($MAX_SLEEP_HOURS*3600)}")
 start=$(clock)
 resleep=0
+was_ac=$(cat "$AC" 2>/dev/null)   # charger state when last seen
 
 systemctl freeze user.slice && frozen=1 || log "could not freeze apps; continuing"
 run_hooks pre; hooked=1
@@ -123,9 +124,15 @@ while :; do
     resleep=1
     bat=$(confirm_bat); ac=$(cat "$AC" 2>/dev/null)
     if [ "$ac" = 1 ]; then
-        start=$now
+        start=$now; was_ac=1
         log "check: on charger, battery ${bat}%, back to sleep"
         continue
+    fi
+    # Unplugged some time since the last look, but we can't tell when: count the
+    # deadline from now, so it never fires early. The battery limit still applies.
+    if [ "$was_ac" = 1 ]; then
+        start=$now; was_ac=0
+        log "check: unplugged since last check, deadline restarts"
     fi
     elapsed=$(( now - start ))
     if [ "$elapsed" -ge "$max" ] || [ "$bat" -le "$MIN_BATTERY" ]; then

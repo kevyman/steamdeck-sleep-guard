@@ -19,6 +19,10 @@ whichever comes first. When the alarm fires it checks the battery and the
 time. On battery it **shuts down** if needed; otherwise it goes straight back
 to sleep. On the charger it never shuts down.
 
+If a check finds the Deck was unplugged while asleep, the 24 hours start from
+that check, because it can't tell when you unplugged. So it shuts down 24-48
+hours after unplugging, never sooner (unless the battery hits 5%).
+
 - The check runs **before Steam is unfrozen**, so the screen stays off and
   Steam never notices.
 - Pressing the power button always wakes the Deck normally.
